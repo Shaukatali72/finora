@@ -2,15 +2,19 @@
 
 A mobile-first personal finance portfolio project built with Flutter and Python. Finora lets users record income and expenses and see their balance at a glance.
 
-**Status:** initial functional MVP, not a production financial service. All sample amounts are fictional. Do not connect the unauthenticated demo API to real financial data.
+**Status:** reviewable functional demo, not a production financial service. All sample amounts are fictional. Do not connect the unauthenticated demo API to real financial data.
 
 ## Actual Flutter screens
 
 These images are rendered from the implemented Flutter widgets at a 390 × 844 logical-pixel viewport using deterministic sample data. They are not screenshots from a physical device.
 
-| Dashboard | Transaction entry |
-| --- | --- |
-| <img src="docs/screenshots/dashboard.png" width="310" alt="Finora dashboard showing fictional balance and activity"> | <img src="docs/screenshots/transaction-entry.png" width="310" alt="Finora expense entry form"> |
+| Dashboard | Transaction entry | Receipt review |
+| --- | --- | --- |
+| <img src="docs/screenshots/dashboard.png" width="230" alt="Dashboard"/> | <img src="docs/screenshots/transaction-entry.png" width="230" alt="Transaction entry"/> | <img src="docs/screenshots/receipt.png" width="230" alt="Receipt review"/> |
+
+| Transactions | Budget | Analysis |
+| --- | --- | --- |
+| <img src="docs/screenshots/transactions.png" width="230" alt="Transactions"/> | <img src="docs/screenshots/budget.png" width="230" alt="Budget"/> | <img src="docs/screenshots/analysis.png" width="230" alt="Analysis"/> |
 
 ## Implemented
 
@@ -20,6 +24,8 @@ These images are rendered from the implemented Flutter widgets at a 390 × 844 l
 - In-memory demo mode and configurable HTTP repository
 - FastAPI endpoints and SQLite persistence with parameterized queries
 - Integer paise for monetary calculations; no floating-point arithmetic
+- Search and filter transactions, category analysis and editable session budget.
+- Optional receipt image extraction using OpenAI vision; explicit user-initiated extraction and confirmation before saving.
 - Flutter widget tests, Python API tests, CI workflow
 
 ## Architecture
@@ -65,7 +71,7 @@ flutter run --dart-define=FINORA_API_URL=http://10.0.2.2:8000
 
 For other devices use an appropriately configured HTTPS development endpoint. Android cleartext networking is enabled only in debug. No authentication or multi-user isolation is implemented, so keep the server private; never enter real finance data.
 
-API: `GET /health`, `GET /transactions`, `POST /transactions`, `GET /summary`. OpenAPI documentation: `http://127.0.0.1:8000/docs`.
+API: `GET /health`, `GET /transactions`, `POST /transactions`, `GET /summary`, `POST /receipt/parse` (optional configured model). OpenAPI documentation: `http://127.0.0.1:8000/docs`.
 
 ## Verification
 
@@ -83,8 +89,14 @@ CAPTURE_SCREENSHOTS=1 FLUTTER_ROOT=/path/to/flutter flutter test test/screenshot
 
 ## Design direction and roadmap
 
-The following six-screen concept board illustrates planned visual direction; only the dashboard and transaction form above are implemented.
+The following six-screen concept board illustrates planned visual direction; it is not an exact image of the current implementation.
 
 ![Finora design concept, not implemented screens](docs/design/concept.png)
 
-Planned: spending breakdowns, search and filtering, budgets, receipt OCR and AI-assisted categorization with user confirmation, authenticated accounts, PostgreSQL, and native-device integration tests. The current code has no live AI integration or OCR. Native Android/iOS builds and end-to-end device networking have not been verified.
+Planned: persistent budgets, authenticated accounts, PostgreSQL, and native-device integration tests. Receipt extraction requires server-side OpenAI credentials; the screenshot shows a fictional sample, not a live prediction. Gallery integration on native Android/iOS, device networking and live model calls have not been verified. Do not submit sensitive financial records.
+
+## Hosted reviewer sandbox
+
+Python service code stays in `backend/` in this repository; Flutter remains in `lib/`. See [deployment instructions](DEPLOYMENT.md) and the [Render Blueprint](render.yaml). The protected HTTPS gateway, Docker configuration and tests are included; no live deployment or live model connection is claimed. Configure model/key only in server environment secrets. Free Render instances have ephemeral storage and cold starts.
+
+**Verification scope:** Flutter static analysis, widget tests and deterministic screen captures; no claim of physical-device release certification or complete concept-board parity.

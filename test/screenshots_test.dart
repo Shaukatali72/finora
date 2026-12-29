@@ -64,5 +64,21 @@ void main() {
     await tester.tap(find.text('Add transaction'));
     await tester.pumpAndSettle();
     await _capture(tester, key, 'transaction-entry');
+
+    await tester.ensureVisible(find.text('Review receipt'));
+    await tester.tap(find.text('Review receipt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use sample receipt'));
+    await tester.pumpAndSettle();
+    await _capture(tester, key, 'receipt');
+    await tester.tap(find.text('Review & edit transaction'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    for (final tab in ['Transactions', 'Budget', 'Analysis']) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      await _capture(tester, key, tab.toLowerCase());
+    }
   }, skip: !captureEnabled);
 }

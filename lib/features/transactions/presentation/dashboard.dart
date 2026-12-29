@@ -1,4 +1,6 @@
 import 'package:finora/features/transactions/domain/transaction.dart';
+import 'package:finora/features/transactions/presentation/overview_pages.dart';
+import 'package:finora/features/transactions/presentation/receipt_page.dart';
 import 'package:finora/features/transactions/presentation/transaction_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,138 +8,171 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 const _forest = Color(0xff173e31);
 const _mint = Color(0xffdcebd7);
 
-class Dashboard extends StatelessWidget {
+class Dashboard extends StatefulWidget {
   const Dashboard({required this.demo, super.key});
   final bool demo;
 
   @override
+  State<Dashboard> createState() => _DashboardState();
+}
+
+class _DashboardState extends State<Dashboard> {
+  int _tab = 0;
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: BlocBuilder<TransactionCubit, TransactionState>(
-        builder: (context, state) => RefreshIndicator(
-          onRefresh: context.read<TransactionCubit>().load,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.eco_rounded, color: _forest, size: 29),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'finora.',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            color: _forest,
-                          ),
-                    ),
-                  ),
-                  if (demo) const Chip(label: Text('Demo data')),
-                ],
-              ),
-              const SizedBox(height: 22),
-              Text(
-                'Your money, in focus.',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w800, color: _forest),
-              ),
-              const SizedBox(height: 6),
-              const Text('A clearer picture of your everyday finances.'),
-              const SizedBox(height: 24),
-              Container(
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _tab,
+      onDestinationSelected: (value) => setState(() => _tab = value),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+        NavigationDestination(
+          icon: Icon(Icons.receipt_long_outlined),
+          label: 'Transactions',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.account_balance_wallet_outlined),
+          label: 'Budget',
+        ),
+        NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Analysis'),
+      ],
+    ),
+    body: IndexedStack(
+      index: _tab,
+      children: [
+        SafeArea(
+          child: BlocBuilder<TransactionCubit, TransactionState>(
+            builder: (context, state) => RefreshIndicator(
+              onRefresh: context.read<TransactionCubit>().load,
+              child: ListView(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: _forest,
-                  borderRadius: BorderRadius.circular(26),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Total balance',
-                      style: TextStyle(color: _mint, fontSize: 15),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      formatMoney(state.income - state.expenses),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.eco_rounded, color: _forest, size: 29),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'finora.',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: _forest,
+                              ),
+                        ),
                       ),
+                      if (widget.demo) const Chip(label: Text('Demo data')),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    'Your money, in focus.',
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w800, color: _forest),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text('A clearer picture of your everyday finances.'),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: _forest,
+                      borderRadius: BorderRadius.circular(26),
                     ),
-                    const SizedBox(height: 24),
-                    const Divider(color: Color(0xff527568)),
-                    const SizedBox(height: 12),
-                    Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: _Total(
-                            label: 'Income',
-                            amount: state.income,
-                            icon: Icons.south_west,
+                        const Text(
+                          'Total balance',
+                          style: TextStyle(color: _mint, fontSize: 15),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          formatMoney(state.income - state.expenses),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Expanded(
-                          child: _Total(
-                            label: 'Expenses',
-                            amount: state.expenses,
-                            icon: Icons.north_east,
-                          ),
+                        const SizedBox(height: 24),
+                        const Divider(color: Color(0xff527568)),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _Total(
+                                label: 'Income',
+                                amount: state.income,
+                                icon: Icons.south_west,
+                              ),
+                            ),
+                            Expanded(
+                              child: _Total(
+                                label: 'Expenses',
+                                amount: state.expenses,
+                                icon: Icons.north_east,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: state.loading
+                        ? null
+                        : () async {
+                            final cubit = context.read<TransactionCubit>();
+                            await Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => BlocProvider.value(
+                                  value: cubit,
+                                  child: const _TransactionForm(),
+                                ),
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.add),
+                    label: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: Text('Add transaction'),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    'Recent activity',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  if (state.loading)
+                    const Center(child: CircularProgressIndicator()),
+                  if (state.error != null) ...[
+                    Text(state.error!),
+                    TextButton(
+                      onPressed: context.read<TransactionCubit>().load,
+                      child: const Text('Retry'),
+                    ),
                   ],
-                ),
+                  if (!state.loading &&
+                      state.error == null &&
+                      state.items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('No transactions yet. Add your first one.'),
+                    ),
+                  for (final item in state.items) _TransactionTile(item: item),
+                ],
               ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: state.loading
-                    ? null
-                    : () async {
-                        final cubit = context.read<TransactionCubit>();
-                        await Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: cubit,
-                              child: const _TransactionForm(),
-                            ),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.add),
-                label: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text('Add transaction'),
-                ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                'Recent activity',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              if (state.loading)
-                const Center(child: CircularProgressIndicator()),
-              if (state.error != null) ...[
-                Text(state.error!),
-                TextButton(
-                  onPressed: context.read<TransactionCubit>().load,
-                  child: const Text('Retry'),
-                ),
-              ],
-              if (!state.loading && state.error == null && state.items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('No transactions yet. Add your first one.'),
-                ),
-              for (final item in state.items) _TransactionTile(item: item),
-            ],
+            ),
           ),
         ),
-      ),
+        const SafeArea(child: TransactionsPage()),
+        const SafeArea(child: BudgetPage()),
+        const SafeArea(child: AnalysisPage()),
+      ],
     ),
   );
 }
@@ -227,6 +262,20 @@ class _TransactionFormState extends State<_TransactionForm> {
     super.dispose();
   }
 
+  Future<void> _receipt() async {
+    final draft = await Navigator.of(context).push<ReceiptDraft>(
+      MaterialPageRoute(builder: (_) => const ReceiptPage()),
+    );
+    if (!mounted || draft == null) return;
+    setState(() {
+      _merchant.text = draft.merchant;
+      _amount.text =
+          '${draft.amountPaise ~/ 100}.${(draft.amountPaise % 100).toString().padLeft(2, '0')}';
+      _category = draft.category;
+      _kind = TransactionKind.expense;
+    });
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate() || _saving) return;
     setState(() => _saving = true);
@@ -311,6 +360,7 @@ class _TransactionFormState extends State<_TransactionForm> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              key: ValueKey(_category),
               initialValue: _category,
               decoration: const InputDecoration(labelText: 'Category'),
               items:
@@ -333,7 +383,14 @@ class _TransactionFormState extends State<_TransactionForm> {
                   ? null
                   : (value) => setState(() => _category = value!),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 12),
+            if (_kind == TransactionKind.expense)
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _receipt,
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: const Text('Review receipt'),
+              ),
+            const SizedBox(height: 20),
             FilledButton(
               onPressed: _saving ? null : _save,
               child: Padding(

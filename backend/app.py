@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI
+from backend import receipt
 from pydantic import BaseModel, Field, StringConstraints
 from typing_extensions import Annotated
 
@@ -84,6 +85,10 @@ def create_app(db_path: Path | str) -> FastAPI:
         expense = totals.get("expense", 0)
         return Summary(income_paise=income, expense_paise=expense,
                        balance_paise=income - expense)
+
+    @app.post("/receipt/parse", response_model=receipt.ReceiptDraft)
+    def parse_receipt(data: receipt.ReceiptInput):
+        return receipt.extract(data)
 
     return app
 

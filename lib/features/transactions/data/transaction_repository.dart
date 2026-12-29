@@ -51,6 +51,14 @@ class DemoTransactionRepository implements TransactionRepository {
 class ApiTransactionRepository implements TransactionRepository {
   const ApiTransactionRepository(this.baseUrl);
   final String baseUrl;
+  Map<String, String> get _headers {
+    const token = String.fromEnvironment('PORTFOLIO_ACCESS_TOKEN');
+    return {
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty && Uri.parse(baseUrl).scheme == 'https')
+        'Authorization': 'Bearer $token',
+    };
+  }
 
   Uri get _endpoint =>
       Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}/transactions');
@@ -58,7 +66,7 @@ class ApiTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> list() async {
     final response = await http
-        .get(_endpoint)
+        .get(_endpoint, headers: _headers)
         .timeout(const Duration(seconds: 10));
     if (response.statusCode != 200) {
       throw const FormatException('Unable to load transactions');
@@ -74,7 +82,7 @@ class ApiTransactionRepository implements TransactionRepository {
     final response = await http
         .post(
           _endpoint,
-          headers: {'Content-Type': 'application/json'},
+          headers: _headers,
           body: jsonEncode(transaction.toJson()),
         )
         .timeout(const Duration(seconds: 10));
